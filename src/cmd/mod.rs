@@ -6,6 +6,7 @@
 //!     edit    Edit question by id [aliases: e]
 //!     exec    Submit solution [aliases: x]
 //!     list    List problems [aliases: l]
+//!     open    Open a problem in the browser [aliases: o]
 //!     pick    Pick a problem [aliases: p]
 //!     review  Spaced-repetition deck [aliases: r]
 //!     sets    Show bundled problem sets
@@ -62,6 +63,7 @@ mod data;
 mod edit;
 mod exec;
 mod list;
+mod open;
 mod pick;
 mod review;
 mod sets;
@@ -74,6 +76,7 @@ pub use data::DataArgs;
 pub use edit::EditArgs;
 pub use exec::ExecArgs;
 pub use list::ListArgs;
+pub use open::OpenArgs;
 pub use pick::PickArgs;
 pub use review::ReviewArgs;
 pub use sets::SetsArgs;

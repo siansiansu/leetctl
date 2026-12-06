@@ -1,8 +1,8 @@
 //! Clap Commanders
 use crate::{
     cmd::{
-        CompletionsArgs, DataArgs, EditArgs, ExecArgs, ListArgs, PickArgs, ReviewArgs, SetsArgs,
-        StatArgs, TestArgs, TuiArgs,
+        CompletionsArgs, DataArgs, EditArgs, ExecArgs, ListArgs, OpenArgs, PickArgs, ReviewArgs,
+        SetsArgs, StatArgs, TestArgs, TuiArgs,
     },
     err::Error,
 };
@@ -54,32 +54,36 @@ pub enum Commands {
     #[command(visible_alias = "l", display_order = 4)]
     List(ListArgs),
 
+    /// Open a problem on LeetCode in the browser
+    #[command(visible_alias = "o", display_order = 5)]
+    Open(OpenArgs),
+
     /// Pick a random problem, or select one by id, name, or daily challenge
-    #[command(visible_alias = "p", display_order = 5)]
+    #[command(visible_alias = "p", display_order = 6)]
     Pick(PickArgs),
 
     /// Review solved problems on a spaced-repetition schedule
-    #[command(visible_alias = "r", display_order = 6)]
+    #[command(visible_alias = "r", display_order = 7)]
     Review(ReviewArgs),
 
     /// Show the curated problem sets available to --set
-    #[command(display_order = 7)]
+    #[command(display_order = 8)]
     Sets(SetsArgs),
 
     /// Show simple chart about submissions
-    #[command(visible_alias = "s", display_order = 8)]
+    #[command(visible_alias = "s", display_order = 9)]
     Stat(StatArgs),
 
     /// Test a question
-    #[command(visible_alias = "t", display_order = 9)]
+    #[command(visible_alias = "t", display_order = 10)]
     Test(TestArgs),
 
     /// Browse problems in a terminal UI
-    #[command(display_order = 10)]
+    #[command(display_order = 11)]
     Tui(TuiArgs),
 
     /// Generate shell Completions
-    #[command(visible_alias = "c", display_order = 11)]
+    #[command(visible_alias = "c", display_order = 12)]
     Completions(CompletionsArgs),
 }
 
@@ -107,6 +111,7 @@ pub async fn main() -> Result<(), Error> {
         Some(Commands::Edit(args)) => args.run().await,
         Some(Commands::Exec(args)) => args.run().await,
         Some(Commands::List(args)) => args.run().await,
+        Some(Commands::Open(args)) => args.run().await,
         Some(Commands::Pick(args)) => args.run().await,
         Some(Commands::Review(args)) => args.run().await,
         Some(Commands::Sets(args)) => args.run(),

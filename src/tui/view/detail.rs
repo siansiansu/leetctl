@@ -9,9 +9,10 @@ use super::{difficulty_color, hints_line, pad1};
 use crate::cache::models::Problem;
 use crate::tui::Model;
 
-const DETAIL_HINTS: [(&str, &str); 6] = [
+const DETAIL_HINTS: [(&str, &str); 7] = [
     ("j/k", "scroll"),
     ("e", "edit"),
+    ("o", "browser"),
     ("t", "test"),
     ("S", "submit"),
     ("?", "help"),
@@ -21,7 +22,7 @@ const DETAIL_HINTS: [(&str, &str); 6] = [
 const HELP_HINTS: [(&str, &str); 1] = [("esc", "back")];
 
 /// Every key the TUI answers to, by screen.
-const HELP_ROWS: [(&str, &str, &str); 17] = [
+const HELP_ROWS: [(&str, &str, &str); 18] = [
     (
         "j / k, ↓ / ↑",
         "list, description",
@@ -54,6 +55,11 @@ const HELP_ROWS: [(&str, &str, &str); 17] = [
         "grade recall: again, hard, good, easy",
     ),
     ("D", "list", "jump to today's daily challenge"),
+    (
+        "o",
+        "list, description",
+        "open the problem on LeetCode in the browser",
+    ),
     ("esc", "list", "drop every filter"),
     ("esc / q", "description", "back to the table"),
     ("?", "anywhere", "this page"),

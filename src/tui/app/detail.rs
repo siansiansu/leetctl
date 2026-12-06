@@ -44,6 +44,7 @@ pub(super) fn update(m: &mut Model, k: KeyEvent) {
         KeyCode::Char('G') => m.detail_scroll = m.detail_last_scroll(),
         KeyCode::Char('?') => m.open_help(),
         KeyCode::Char('e') => m.request_editor(),
+        KeyCode::Char('o') => m.request_browser(),
         KeyCode::Char('t') => m.start_exec(Run::Test),
         KeyCode::Char('S') => m.ask_to_submit(),
         _ => {
@@ -75,6 +76,7 @@ fn update_outcome(m: &mut Model, k: KeyEvent, ctrl: bool) {
         KeyCode::Char('d') if ctrl => m.scroll_outcome(half_page(m)),
         KeyCode::Char('u') if ctrl => m.scroll_outcome(-half_page(m)),
         KeyCode::Char('e') => m.request_editor(),
+        KeyCode::Char('o') => m.request_browser(),
         KeyCode::Char('t') => m.start_exec(Run::Test),
         KeyCode::Char('S') => m.ask_to_submit(),
         _ => {
@@ -486,6 +488,27 @@ mod tests {
             "opened once, not every frame"
         );
         assert!(m.status.is_empty());
+    }
+
+    #[test]
+    fn o_opens_the_description_on_screen_and_the_status_keeps_the_url() {
+        let mut m = detail_model(3);
+
+        update(&mut m, key(KeyCode::Char('o')));
+        assert_eq!(m.status, "Opening #1 in the browser…");
+
+        let url = "https://leetcode.com/problems/two-sum/description/".to_string();
+        m.handle(super::super::Msg::BrowserOpened {
+            fid: 1,
+            url: url.clone(),
+            res: Err(crate::Error::NoneError),
+        });
+        assert!(m.status.starts_with("Could not open #1"), "{}", m.status);
+        assert!(
+            m.status.ends_with(&url),
+            "the link is left to copy when no browser starts: {}",
+            m.status
+        );
     }
 
     #[test]

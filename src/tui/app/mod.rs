@@ -84,6 +84,12 @@ pub enum Msg {
         grade: Grade,
         res: Result<ReviewCard>,
     },
+    /// The browser launcher finished with a problem's page.
+    BrowserOpened {
+        fid: i32,
+        url: String,
+        res: Result<()>,
+    },
     /// Advances the spinner while a run is in flight.
     Tick,
 }
@@ -227,6 +233,17 @@ impl Backend {
             )
             .await;
             let _ = tx.send(Msg::CodeFileReady { fid, res });
+        });
+    }
+
+    /// Opens `slug`'s page in the browser. On a blocking thread: the launcher is a child process
+    /// the TUI waits for.
+    fn open_in_browser(&self, fid: i32, slug: &str) {
+        let url = self.cache.0.conf.sys.urls.problem(slug);
+        let tx = self.tx.clone();
+        self.rt.spawn_blocking(move || {
+            let res = crate::helper::open_url(&url);
+            let _ = tx.send(Msg::BrowserOpened { fid, url, res });
         });
     }
 
@@ -463,6 +480,14 @@ impl Model {
                     }
                 }
             },
+            Msg::BrowserOpened { fid, url, res } => {
+                // The URL stays on the status line either way, so it can be copied when no browser
+                // could start (over SSH).
+                self.status = match res {
+                    Ok(()) => format!("Opened #{fid} in the browser: {url}"),
+                    Err(e) => format!("Could not open #{fid} in a browser ({e}): {url}"),
+                };
+            }
             Msg::CodeFileReady { fid, res } => match res {
                 Ok(path) => {
                     self.status.clear();
@@ -787,6 +812,22 @@ impl Model {
         self.status = format!("Preparing the solution file for #{fid}…");
         if let Some(backend) = &self.backend {
             backend.prepare_code_file(fid);
+        }
+    }
+
+    /// Opens the problem on screen — the description's, else the row under the cursor — on
+    /// LeetCode in the browser.
+    pub(crate) fn request_browser(&mut self) {
+        let problem = match self.mode {
+            Mode::Detail => self.detail_problem(),
+            _ => self.selected(),
+        };
+        let Some(problem) = problem else { return };
+        let (fid, slug) = (problem.fid, problem.slug.clone());
+
+        self.status = format!("Opening #{fid} in the browser…");
+        if let Some(backend) = &self.backend {
+            backend.open_in_browser(fid, &slug);
         }
     }
 

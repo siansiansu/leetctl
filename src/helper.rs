@@ -1,5 +1,6 @@
 //! A set of helper traits
 pub use self::{
+    browser::open_url,
     column::fit_width,
     digit::Digit,
     file::{code_path, load_script, test_cases_path},
@@ -356,5 +357,54 @@ mod file {
             .read_to_string(&mut script)?;
 
         Ok(script)
+    }
+}
+
+/// Hand a URL to the desktop's default browser.
+mod browser {
+    use std::process::{Command, Stdio};
+
+    /// The platform's "open this with the default app" launcher, with `url` as its argument.
+    fn opener(url: &str) -> Command {
+        #[cfg(target_os = "macos")]
+        let command = {
+            let mut c = Command::new("open");
+            c.arg(url);
+            c
+        };
+        #[cfg(target_os = "windows")]
+        let command = {
+            // `start` is a cmd builtin; its first quoted argument is a window title, hence the "".
+            let mut c = Command::new("cmd");
+            c.args(["/C", "start", "", url]);
+            c
+        };
+        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        let command = {
+            let mut c = Command::new("xdg-open");
+            c.arg(url);
+            c
+        };
+        command
+    }
+
+    /// Opens `url` in the default browser and waits for the launcher, which returns as soon as the
+    /// browser has the URL.
+    ///
+    /// The launcher's own output is discarded: under the TUI it would land on the alt screen.
+    pub fn open_url(url: &str) -> crate::Result<()> {
+        let mut command = opener(url);
+        let program = command.get_program().to_string_lossy().into_owned();
+        let status = command
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .map_err(|e| anyhow::anyhow!("could not run `{program}` to open a browser: {e}"))?;
+
+        if !status.success() {
+            return Err(anyhow::anyhow!("`{program}` exited with {status} opening {url}").into());
+        }
+        Ok(())
     }
 }

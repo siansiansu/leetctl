@@ -50,6 +50,7 @@ pub(super) fn update(m: &mut Model, k: KeyEvent) {
         KeyCode::Enter => m.open_detail(),
         KeyCode::Char('D') => m.request_daily(),
         KeyCode::Char('?') => m.open_help(),
+        KeyCode::Char('o') => m.request_browser(),
         KeyCode::Char('e') => m.request_editor(),
         KeyCode::Esc if m.has_filters() => m.clear_filters(),
         _ => {}
@@ -377,6 +378,15 @@ mod tests {
             update(&mut m, key(KeyCode::Char('d')));
             assert_eq!(m.filters.difficulty, expected);
         }
+    }
+
+    #[test]
+    fn o_opens_the_row_under_the_cursor() {
+        let mut m = model_with(3);
+        update(&mut m, key(KeyCode::Char('j')));
+
+        update(&mut m, key(KeyCode::Char('o')));
+        assert_eq!(m.status, "Opening #2 in the browser…");
     }
 
     #[test]

@@ -56,6 +56,7 @@ the left counts only what is listed), and today's challenge.
 | `esc` | list | drop every filter at once |
 | `D` | list | jump to today's daily challenge |
 | `e` | list, detail | open the solution file in `$EDITOR` |
+| `o` | list, detail | open the problem on LeetCode in the browser; the URL stays on the status line |
 | `t` | description | run the sample tests |
 | `S` | description | submit — asks `y` / `n` first |
 | `j` / `k`, `esc` | result pane | scroll the result, or close it |
