@@ -14,6 +14,10 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/"
+    # dist generates release.yml and its `plan` job fails on any hand edit; upgrade it with
+    # `dist init` instead.
+    exclude-paths:
+      - ".github/workflows/release.yml"
     schedule:
       interval: "monthly"
       day: "sunday"
