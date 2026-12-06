@@ -51,7 +51,7 @@ version = "0.38.2"
 features = ["bundled"]
 
 [dependencies.diesel]
-version = "2.3.12"
+version = "2.4.1"
 features = ["sqlite"]
 
 # LeetCode fronts the judge endpoints with Cloudflare, which challenges a request whose TLS
